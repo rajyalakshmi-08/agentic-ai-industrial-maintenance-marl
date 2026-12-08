@@ -1,4 +1,3 @@
-# AI Industrial Maintenance — Beginner Setup
 
 This project is an educational prototype for the MCA mini project:
 **Agentic AI for Cognitive Industrial Maintenance with Multi-Agent Reinforcement Learning**.
