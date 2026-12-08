@@ -1,20 +1,21 @@
 
 import random
+from datetime import datetime
 
 import pandas as pd
-import streamlit as st 
+import streamlit as st
 
 from multy_agent import train_agents, recommend, STATES, ACTIONS
 
 
 # -------------------- Page setup --------------------
 st.set_page_config(
-    page_title="AI Industrial Maintenance",
+    page_title="Agentic AI for Cognitive Industrial Maintenance with Multi-Agent Reinforcement Learning",
     page_icon="🏭",
     layout="wide",
 )
 
-st.title("🏭 Agentic AI for Cognitive Industrial Maintenance")
+st.title("🏭 Agentic AI for Cognitive Industrial Maintenance with Multi-Agent Reinforcement Learning")
 st.caption(
     "MCA mini-project prototype • Simulated sensor data • "
     "Tabular Q-learning demonstration"
@@ -311,26 +312,39 @@ st.line_chart(
 # -------------------- Maintenance log --------------------
 st.subheader("Maintenance log")
 
+
+# -------------------- Automatic maintenance history --------------------
+
 # Keep recorded readings during the current dashboard session.
 if "maintenance_history" not in st.session_state:
     st.session_state.maintenance_history = []
 
+# Create a unique key for the current machine readings.
+current_reading = {
+    "Date & Time": datetime.now().strftime("%d-%m-%Y %I:%M:%S %p"),
+    "Machine": machine,
+    "Temperature °C": temperature,
+    "Vibration": vibration,
+    "Operating hours": hours,
+    "Health state": state,
+    "Maintenance priority": maintenance_priority,
+    "Possible diagnosis": diagnosis,
+    "Operations agent": operations_action,
+    "Maintenance agent": maintenance_action,
+    "Recommended action": coordinated_action,
+}
 
-if st.button("Record current reading"):
-    st.session_state.maintenance_history.append({
-        "Machine": machine,
-        "Temperature °C": temperature,
-        "Vibration": vibration,
-        "Operating hours": hours,
-        "Health state": state,
-        "Maintenance priority": maintenance_priority,
-        "Possible diagnosis": diagnosis,
-        "Operations agent": operations_action,
-        "Maintenance agent": maintenance_action,
-        "Recommended action": coordinated_action,
-    })
+# Automatically record only when the readings change.
+if "last_recorded_reading" not in st.session_state:
+    st.session_state.last_recorded_reading = None
 
+if current_reading != st.session_state.last_recorded_reading:
+    st.session_state.maintenance_history.append(current_reading.copy())
+    st.session_state.last_recorded_reading = current_reading.copy()
 
+st.success("Current machine reading recorded automatically.")
+
+# Display maintenance history.
 if st.session_state.maintenance_history:
     log = pd.DataFrame(st.session_state.maintenance_history)
 
@@ -349,13 +363,8 @@ if st.session_state.maintenance_history:
 
     if st.button("Clear maintenance history"):
         st.session_state.maintenance_history = []
+        st.session_state.last_recorded_reading = None
         st.rerun()
-
-else:
-    st.info(
-        "No readings recorded yet. "
-        "Click 'Record current reading' to begin."
-    )
 
 
 # -------------------- Project note --------------------
