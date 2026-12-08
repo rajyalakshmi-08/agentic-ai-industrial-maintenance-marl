@@ -2,7 +2,7 @@
 import random
 
 import pandas as pd
-import streamlit as st
+import streamlit as st 
 
 from multy_agent import train_agents, recommend, STATES, ACTIONS
 
